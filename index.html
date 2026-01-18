@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MMO SYSTEM 2026 - PROFESSIONAL EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Roboto:wght@300;400;700&display=swap');
+        
+        :root {
+            --gold: #FFD700;
+            --gold-dim: #C5A000;
+            --bg-dark: #0a0a0a;
+            --panel-bg: rgba(20, 20, 20, 0.85);
+            --neon-red: #ff3333;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: linear-gradient(0deg, #000000 0%, #1a1a1a 100%);
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* FONT CÔNG NGHỆ CHO TIÊU ĐỀ */
+        .font-tech { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+
+        /* GIAO DIỆN KÍNH CAO CẤP */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+        }
+
+        /* INPUT STYLE */
+        .input-2026 {
+            background: #111;
+            border: 1px solid #333;
+            color: var(--gold);
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            outline: none;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        .input-2026:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+
+        /* BUTTON STYLE */
+        .btn-gold {
+            background: linear-gradient(135deg, #b8860b 0%, #ffd700 100%);
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: none;
+            transition: transform 0.1s;
+        }
+        .btn-gold:active { transform: scale(0.96); }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #8b0000 0%, #ff0000 100%);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
+        /* HIỆU ỨNG HOA RƠI */
+        .falling-flower {
+            position: fixed;
+            top: -10%;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* TRẠNG THÁI TRANG */
+        .page { display: none; padding-bottom: 90px; padding-top: 10px; }
+        .page.active { display: block; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* SCROLLBAR ẨN */
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+
+    <div id="flower-container"></div>
+
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-6 relative z-50">
+        <div class="glass-panel w-full max-w-sm p-8 text-center border-t-4 border-yellow-500">
+            <h1 class="text-3xl font-tech text-yellow-400 mb-2">GOLDEN DRAGON</h1>
+            <p class="text-xs text-gray-400 tracking-[4px] mb-8 uppercase">Hệ thống MMO 2026</p>
+
+            <div id="login-form" class="space-y-4">
+                <input type="text" id="l-acc" placeholder="Tài khoản" class="input-2026 text-center">
+                <input type="password" id="l-pass" placeholder="Mật khẩu" class="input-2026 text-center">
+                <button onclick="login()" class="w-full btn-gold py-4 rounded-xl shadow-lg">ĐĂNG NHẬP HỆ THỐNG</button>
+                <p onclick="toggleAuth()" class="text-xs text-gray-500 cursor-pointer hover:text-white mt-4">Chưa có tài khoản? Đăng ký ngay</p>
+            </div>
+
+            <div id="register-form" class="hidden space-y-4">
+                <input type="text" id="r-email" placeholder="Email / SĐT" class="input-2026 text-center">
+                <input type="password" id="r-pass" placeholder="Mật khẩu" class="input-2026 text-center">
+                <button onclick="register()" class="w-full bg-gray-700 text-white font-bold py-4 rounded-xl">ĐĂNG KÝ THÀNH VIÊN</button>
+                <p onclick="toggleAuth()" class="text-xs text-gray-500 cursor-pointer hover:text-white mt-4">Quay lại đăng nhập</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden min-h-screen relative z-10">
+        
+        <header class="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-gray-800 px-4 py-3 flex justify-between items-center shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full border-2 border-yellow-500 bg-gray-800 flex items-center justify-center">
+                    <i class="fas fa-user-secret text-yellow-500"></i>
+                </div>
+                <div>
+                    <h2 id="u-name" class="font-bold text-sm text-gray-300">User</h2>
+                    <span class="text-[10px] bg-green-900 text-green-400 px-2 py-0.5 rounded border border-green-700">ONLINE</span>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-[10px] text-gray-500 uppercase">Tài sản thực</p>
+                <p id="u-balance" class="font-tech text-xl text-yellow-400 font-bold">0 VND</p>
+            </div>
+        </header>
+
+        <div class="bg-red-900/40 border-y border-red-900 py-2">
+            <marquee id="marquee-notif" class="text-xs font-bold text-red-300 uppercase tracking-wide">
+                Chào mừng đến với hệ thống kiếm tiền 2026. Nghiêm cấm gian lận!
+            </marquee>
+        </div>
+
+        <main class="p-4 max-w-xl mx-auto">
+            
+            <section id="page-dashboard" class="page active space-y-4">
+                <div class="glass-panel p-4 flex gap-3 items-center">
+                    <div class="text-3xl text-red-500"><i class="fas fa-shield-halved"></i></div>
+                    <div>
+                        <h4 class="font-bold text-sm text-white">QUY ĐỊNH HỆ THỐNG</h4>
+                        <p class="text-[10px] text-gray-400">1 IP/1 Tài khoản. Duyệt tiền thủ công 100%.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="showPage('deposit')" class="glass-panel p-4 flex flex-col items-center gap-2 hover:bg-white/5">
+                        <i class="fas fa-money-bill-transfer text-2xl text-green-400"></i>
+                        <span class="text-xs font-bold">NẠP TIỀN</span>
+                    </button>
+                    <button onclick="showPage('withdraw')" class="glass-panel p-4 flex flex-col items-center gap-2 hover:bg-white/5">
+                        <i class="fas fa-landmark text-2xl text-red-400"></i>
+                        <span class="text-xs font-bold">RÚT TIỀN</span>
+                    </button>
+                    <button onclick="showPage('giftcode')" class="glass-panel p-4 flex flex-col items-center gap-2 hover:bg-white/5">
+                        <i class="fas fa-gift text-2xl text-purple-400"></i>
+                        <span class="text-xs font-bold">NHẬP CODE</span>
+                    </button>
+                    <button id="btn-admin-panel" onclick="showPage('admin')" class="hidden glass-panel p-4 flex flex-col items-center gap-2 bg-red-900/20 border-red-500">
+                        <i class="fas fa-cogs text-2xl text-red-500"></i>
+                        <span class="text-xs font-bold text-red-500">ADMIN PANEL</span>
+                    </button>
+                </div>
+
+                <div class="glass-panel p-5 mt-4">
+                    <h3 class="font-tech text-yellow-500 border-b border-gray-700 pb-2 mb-3 flex justify-between">
+                        DANH SÁCH NHIỆM VỤ <span class="text-xs text-white bg-red-600 px-2 rounded">HOT</span>
+                    </h3>
+                    <div id="task-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <section id="page-deposit" class="page">
+                <div class="glass-panel p-6 text-center">
+                    <h3 class="text-xl font-bold text-green-500 mb-6">CỔNG NẠP TỰ ĐỘNG</h3>
+                    <div class="bg-white text-black p-4 rounded-xl mb-6">
+                        <img src="https://img.vietqr.io/image/VPBank-0347649098-compact2.jpg?amount=0&addInfo=NAPTIEN" class="w-40 mx-auto mb-2 rounded border border-gray-300">
+                        <p class="text-xs font-bold text-gray-500">NGÂN HÀNG THỤ HƯỞNG</p>
+                        <p class="text-xl font-black text-green-700">VPBANK</p>
+                        <p class="text-2xl font-mono font-bold my-1 select-all">0347649098</p>
+                        <p class="text-xs font-bold uppercase">CHỦ TK: ADMIN SYSTEM</p>
+                    </div>
+                    <div class="space-y-3 text-left">
+                        <label class="text-xs text-gray-400 ml-2">Số tiền đã chuyển:</label>
+                        <input type="number" id="dep-amount" class="input-2026" placeholder="VNĐ">
+                        <label class="text-xs text-gray-400 ml-2">Mã giao dịch / Nội dung:</label>
+                        <input type="text" id="dep-code" class="input-2026" placeholder="Nhập chính xác để được duyệt">
+                    </div>
+                    <button onclick="submitDeposit()" class="w-full btn-gold py-4 rounded-xl mt-6 font-bold shadow-lg">XÁC NHẬN ĐÃ CHUYỂN KHOẢN</button>
+                    <p class="text-[10px] text-gray-500 mt-4 italic text-center">Lưu ý: Admin sẽ kiểm tra tài khoản ngân hàng thực tế trước khi duyệt.</p>
+                </div>
+            </section>
+
+            <section id="page-withdraw" class="page">
+                <div class="glass-panel p-6">
+                    <h3 class="text-xl font-bold text-red-500 mb-6 uppercase text-center">Yêu cầu Rút Tiền</h3>
+                    <div class="space-y-4">
+                        <input id="wit-bank" class="input-2026" placeholder="Tên Ngân Hàng">
+                        <input id="wit-num" class="input-2026" placeholder="Số Tài Khoản">
+                        <input id="wit-name" class="input-2026" placeholder="Tên Chủ Thẻ (Không dấu)">
+                        <input type="number" id="wit-amount" class="input-2026" placeholder="Số tiền cần rút (Min 50k)">
+                        <button onclick="submitWithdraw()" class="w-full btn-admin py-4 rounded-xl shadow-lg mt-2">GỬI YÊU CẦU</button>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="text-xs font-bold text-gray-500 border-b border-gray-700 pb-2 mb-2">LỊCH SỬ GIAO DỊCH</h4>
+                        <div id="trans-history" class="space-y-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-giftcode" class="page">
+                <div class="glass-panel p-8 text-center mt-10">
+                    <i class="fas fa-gift text-6xl text-purple-500 mb-4 animate-bounce"></i>
+                    <h3 class="font-bold text-xl mb-2">NHẬP MÃ THƯỞNG</h3>
+                    <p class="text-xs text-gray-400 mb-6">Mã code được Admin phát tại nhóm Telegram/Zalo.</p>
+                    <input id="gc-input" class="input-2026 text-center text-xl uppercase mb-4" placeholder="CODE">
+                    <button onclick="submitGiftcode()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-4 rounded-xl transition">NHẬN QUÀ</button>
+                </div>
+            </section>
+
+            <section id="page-admin" class="page pb-20">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-tech text-red-500">ADMIN CONTROL</h2>
+                    <button onclick="logout()" class="text-xs bg-gray-800 px-3 py-1 rounded border border-gray-600">Thoát</button>
+                </div>
+
+                <div class="flex gap-2 mb-4 overflow-x-auto">
+                    <button onclick="switchAdmTab('approve')" class="px-4 py-2 bg-gray-800 rounded-lg text-xs font-bold border border-gray-700 hover:border-yellow-500 whitespace-nowrap">Duyệt Đơn</button>
+                    <button onclick="switchAdmTab('tasks')" class="px-4 py-2 bg-gray-800 rounded-lg text-xs font-bold border border-gray-700 hover:border-yellow-500 whitespace-nowrap">Nhiệm Vụ</button>
+                    <button onclick="switchAdmTab('users')" class="px-4 py-2 bg-gray-800 rounded-lg text-xs font-bold border border-gray-700 hover:border-yellow-500 whitespace-nowrap">Người Chơi</button>
+                    <button onclick="switchAdmTab('settings')" class="px-4 py-2 bg-gray-800 rounded-lg text-xs font-bold border border-gray-700 hover:border-yellow-500 whitespace-nowrap">Cài Đặt</button>
+                </div>
+
+                <div id="adm-approve" class="adm-tab block space-y-4">
+                    <div id="approval-list" class="space-y-3"></div>
+                </div>
+
+                <div id="adm-tasks" class="adm-tab hidden space-y-4">
+                    <div class="glass-panel p-4">
+                        <h4 class="font-bold text-yellow-500 mb-3 border-b border-gray-700 pb-2">TẠO NHIỆM VỤ MỚI</h4>
+                        <input id="at-title" class="input-2026 mb-2 text-sm" placeholder="Tên nhiệm vụ">
+                        <input id="at-link" class="input-2026 mb-2 text-sm" placeholder="Link rút gọn (User click)">
+                        <input id="at-code" class="input-2026 mb-2 text-sm" placeholder="Mã bí mật (Đáp án)">
+                        <div class="grid grid-cols-2 gap-2 mb-2">
+                            <input id="at-reward" type="number" class="input-2026 text-sm" placeholder="Tiền thưởng">
+                            <input id="at-limit" type="number" class="input-2026 text-sm" placeholder="Số lượng">
+                        </div>
+                        <button onclick="admCreateTask()" class="w-full btn-gold py-2 rounded text-sm">ĐĂNG NGAY</button>
+                    </div>
+                </div>
+
+                <div id="adm-users" class="adm-tab hidden space-y-3">
+                    <div id="user-list-render"></div>
+                </div>
+
+                <div id="adm-settings" class="adm-tab hidden space-y-4">
+                    <div class="glass-panel p-4">
+                        <h4 class="font-bold text-purple-400 mb-3">TẠO GIFTCODE</h4>
+                        <input id="agc-code" class="input-2026 mb-2 uppercase" placeholder="Mã (VD: TET2026)">
+                        <input id="agc-reward" type="number" class="input-2026 mb-2" placeholder="Số tiền thưởng">
+                        <input id="agc-limit" type="number" class="input-2026 mb-2" placeholder="Lượt dùng">
+                        <button onclick="admCreateGiftcode()" class="w-full bg-purple-600 text-white font-bold py-2 rounded">TẠO CODE</button>
+                    </div>
+                    <div class="glass-panel p-4">
+                        <h4 class="font-bold text-blue-400 mb-3">THÔNG BÁO HỆ THỐNG</h4>
+                        <textarea id="an-text" class="input-2026 h-20 mb-2" placeholder="Nội dung chạy chữ..."></textarea>
+                        <button onclick="admUpdateNotif()" class="w-full bg-blue-600 text-white font-bold py-2 rounded">CẬP NHẬT</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <nav class="fixed bottom-0 w-full bg-[#0a0a0a] border-t border-gray-800 flex justify-around py-4 pb-6 z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.5)]">
+            <button onclick="showPage('dashboard')" class="text-yellow-500 flex flex-col items-center w-16">
+                <i class="fas fa-home text-lg mb-1"></i><span class="text-[9px] font-bold">HOME</span>
+            </button>
+            <button onclick="showPage('deposit')" class="text-gray-500 hover:text-green-500 flex flex-col items-center w-16">
+                <i class="fas fa-wallet text-lg mb-1"></i><span class="text-[9px] font-bold">NẠP</span>
+            </button>
+            <button onclick="showPage('giftcode')" class="text-gray-500 hover:text-purple-500 flex flex-col items-center w-16">
+                <i class="fas fa-gift text-lg mb-1"></i><span class="text-[9px] font-bold">CODE</span>
+            </button>
+            <button onclick="logout()" class="text-gray-500 hover:text-red-500 flex flex-col items-center w-16">
+                <i class="fas fa-sign-out-alt text-lg mb-1"></i><span class="text-[9px] font-bold">THOÁT</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="modal-task" class="fixed inset-0 z-[100] bg-black/90 hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm p-6 relative">
+            <button onclick="closeTaskModal()" class="absolute top-2 right-4 text-gray-500 text-2xl">&times;</button>
+            <h3 id="mt-title" class="text-xl font-bold text-yellow-500 mb-1">NV: Demo</h3>
+            <p class="text-xs text-gray-400 mb-4 italic">Hãy làm đúng, Admin sẽ kiểm tra.</p>
+            
+            <div class="bg-gray-800 p-3 rounded mb-4 text-xs border border-gray-700">
+                <p class="mb-2">1. Truy cập: <a id="mt-link" href="#" target="_blank" class="text-blue-400 font-bold underline">LINK TẠI ĐÂY</a></p>
+                <p>2. Lấy mã bí mật và nhập vào bên dưới.</p>
+            </div>
+
+            <input id="mt-input" class="input-2026 text-center text-lg mb-4" placeholder="NHẬP MÃ BÍ MẬT">
+            <button onclick="submitTaskReport()" class="w-full btn-gold py-3 rounded font-bold">GỬI ADMIN DUYỆT</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATABASE INIT ---
+        const DB_NAME = 'MMO_2026_ULTIMATE';
+        let db = JSON.parse(localStorage.getItem(DB_NAME)) || {
+            users: [
+                { email: 'admin', pass: 'admin', role: 'admin', balance: 0, status: 'active' }
+            ],
+            tasks: [
+                { id: 1, title: 'Tìm từ khóa Google', link: 'https://google.com', code: 'TEST1', reward: 1000, limit: 100, count: 0 }
+            ],
+            giftcodes: [],
+            approvals: [], // { id, type: 'task'|'deposit'|'withdraw', user, amount, detail, status: 'pending' }
+            notif: 'Hệ thống nạp rút tự động 24/7. Uy tín là vàng!'
+        };
+        let currentUser = null;
+
+        function saveDB() { localStorage.setItem(DB_NAME, JSON.stringify(db)); }
+
+        // --- CORE FUNCTIONS ---
+        function login() {
+            const acc = document.getElementById('l-acc').value;
+            const pass = document.getElementById('l-pass').value;
+            const u = db.users.find(x => (x.email === acc || x.phone === acc) && x.pass === pass);
+            
+            if(u) {
+                if(u.status === 'banned') return alert('Tài khoản đã bị KHÓA vĩnh viễn do vi phạm!');
+                currentUser = u;
+                initApp();
+            } else {
+                alert('Sai thông tin đăng nhập!');
+            }
+        }
+
+        function register() {
+            const email = document.getElementById('r-email').value;
+            const pass = document.getElementById('r-pass').value;
+            if(!email || !pass) return alert('Vui lòng nhập đủ!');
+            if(db.users.find(x => x.email === email)) return alert('Tài khoản đã tồn tại!');
+            
+            db.users.push({ email, pass, role: 'user', balance: 0, status: 'active' });
+            saveDB();
+            alert('Đăng ký thành công! Hãy đăng nhập.');
+            toggleAuth();
+        }
+
+        function toggleAuth() {
+            document.getElementById('login-form').classList.toggle('hidden');
+            document.getElementById('register-form').classList.toggle('hidden');
+        }
+
+        function initApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            
+            document.getElementById('u-name').innerText = currentUser.email;
+            updateBalanceUI();
+            document.getElementById('marquee-notif').innerText = db.notif;
+
+            if(currentUser.role === 'admin') {
+                document.getElementById('btn-admin-panel').classList.remove('hidden');
+            }
+            showPage('dashboard');
+            renderTasks();
+            createFlowers();
+        }
+
+        function updateBalanceUI() {
+            document.getElementById('u-balance').innerText = currentUser.balance.toLocaleString() + ' VND';
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + id).classList.add('active');
+            if(id === 'withdraw') renderHistory();
+            if(id === 'admin') renderAdminApprovals();
+        }
+
+        // --- TASK SYSTEM (LOGIC FIX: NO AUTO ADD MONEY) ---
+        let activeTask = null;
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            list.innerHTML = db.tasks.map(t => `
+                <div class="glass-panel p-3 flex justify-between items-center cursor-pointer hover:border-yellow-500 transition" onclick="openTaskModal(${t.id})">
+                    <div>
+                        <p class="font-bold text-sm text-gray-200">${t.title}</p>
+                        <p class="text-[10px] text-gray-500">Còn lại: ${t.limit - t.count}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-yellow-500">+${t.reward.toLocaleString()}</p>
+                        <span class="text-[9px] bg-gray-700 px-2 rounded text-gray-400">Duyệt tay</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openTaskModal(id) {
+            activeTask = db.tasks.find(t => t.id === id);
+            document.getElementById('mt-title').innerText = activeTask.title;
+            document.getElementById('mt-link').href = activeTask.link;
+            document.getElementById('modal-task').classList.remove('hidden');
+        }
+
+        function submitTaskReport() {
+            const code = document.getElementById('mt-input').value;
+            if(!code) return alert('Chưa nhập mã!');
+
+            // QUAN TRỌNG: Chỉ đẩy vào hàng chờ duyệt, KHÔNG CỘNG TIỀN
+            db.approvals.push({
+                id: Date.now(),
+                type: 'task',
+                user: currentUser.email,
+                amount: activeTask.reward,
+                detail: `Task: ${activeTask.title} | Code: ${code}`,
+                taskId: activeTask.id,
+                inputCode: code, // Để Admin đối chiếu
+                status: 'pending'
+            });
+            saveDB();
+            alert('Đã gửi báo cáo! Vui lòng đợi Admin duyệt tiền.');
+            closeTaskModal();
+        }
+        function closeTaskModal() { document.getElementById('modal-task').classList.add('hidden'); }
+
+        // --- MONEY SYSTEM ---
+        function submitDeposit() {
+            const amount = parseInt(document.getElementById('dep-amount').value);
+            const code = document.getElementById('dep-code').value;
+            if(!amount || !code) return alert('Thiếu thông tin!');
+
+            db.approvals.push({
+                id: Date.now(),
+                type: 'deposit',
+                user: currentUser.email,
+                amount: amount,
+                detail: `NẠP BANK | GD: ${code}`,
+                status: 'pending'
+            });
+            saveDB();
+            alert('Lệnh nạp đã gửi. Admin sẽ duyệt sau 5 phút.');
+            showPage('dashboard');
+        }
+
+        function submitWithdraw() {
+            const amount = parseInt(document.getElementById('wit-amount').value);
+            if(amount > currentUser.balance) return alert('Số dư không đủ!');
+            if(amount < 50000) return alert('Rút tối thiểu 50.000đ');
+
+            const info = document.getElementById('wit-bank').value + ' - ' + document.getElementById('wit-num').value;
+            
+            // Trừ tiền ảo trước (Pending)
+            currentUser.balance -= amount;
+            
+            db.approvals.push({
+                id: Date.now(),
+                type: 'withdraw',
+                user: currentUser.email,
+                amount: amount,
+                detail: `RÚT VỀ: ${info}`,
+                status: 'pending'
+            });
+            saveDB();
+            updateBalanceUI();
+            alert('Đã gửi yêu cầu rút tiền.');
+            showPage('dashboard');
+        }
+
+        // --- GIFTCODE SYSTEM ---
+        function submitGiftcode() {
+            const code = document.getElementById('gc-input').value.toUpperCase().trim();
+            const gc = db.giftcodes.find(g => g.code === code);
+
+            if(!gc) return alert('Code không tồn tại!');
+            if(gc.count >= gc.limit) return alert('Code đã hết lượt nhập!');
+            if(gc.usedBy.includes(currentUser.email)) return alert('Bạn đã dùng code này rồi!');
+
+            // Cộng tiền luôn vì code do Admin tạo
+            currentUser.balance += gc.reward;
+            gc.count++;
+            gc.usedBy.push(currentUser.email);
+            saveDB();
+            updateBalanceUI();
+            alert(`Chúc mừng! Bạn nhận được ${gc.reward.toLocaleString()} VND`);
+        }
+
+        // --- ADMIN PANEL LOGIC ---
+        function switchAdmTab(tab) {
+            document.querySelectorAll('.adm-tab').forEach(t => t.classList.add('hidden'));
+            document.getElementById('adm-' + tab).classList.remove('hidden');
+            if(tab === 'approve') renderAdminApprovals();
+            if(tab === 'users') renderAdminUsers();
+        }
+
+        function renderAdminApprovals() {
+            const list = document.getElementById('approval-list');
+            const pending = db.approvals.filter(a => a.status === 'pending');
+            
+            if(pending.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500 text-xs">Không có đơn nào chờ duyệt.</p>';
+                return;
+            }
+
+            list.innerHTML = pending.reverse().map(a => `
+                <div class="glass-panel p-3 text-xs">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-bold text-yellow-500 uppercase">${a.type}</span>
+                        <span class="text-white font-bold">${a.user}</span>
+                    </div>
+                    <p class="text-gray-400 mb-2 truncate">${a.detail}</p>
+                    <p class="text-right font-mono text-yellow-300 mb-2">${a.amount.toLocaleString()} đ</p>
+                    <div class="flex gap-2">
+                        <button onclick="admProcess(${a.id}, true)" class="flex-1 bg-green-700 py-2 rounded font-bold text-white">DUYỆT ✅</button>
+                        <button onclick="admProcess(${a.id}, false)" class="flex-1 bg-red-800 py-2 rounded font-bold text-white">HUỶ ❌</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function admProcess(id, approve) {
+            const req = db.approvals.find(a => a.id === id);
+            const user = db.users.find(u => u.email === req.user);
+
+            if(approve) {
+                req.status = 'approved';
+                // Chỉ cộng tiền khi là Task hoặc Deposit
+                if(req.type === 'task' || req.type === 'deposit') {
+                    user.balance += req.amount;
+                    // Tăng count cho task
+                    if(req.type === 'task') {
+                        const t = db.tasks.find(x => x.id === req.taskId);
+                        if(t) t.count++;
+                    }
+                }
+                // Withdraw thì tiền đã trừ lúc request, nên không cần làm gì thêm
+            } else {
+                req.status = 'rejected';
+                // Nếu từ chối rút tiền, hoàn tiền lại cho user
+                if(req.type === 'withdraw') {
+                    user.balance += req.amount;
+                }
+            }
+            saveDB();
+            renderAdminApprovals();
+            alert('Đã xử lý!');
+        }
+
+        function renderAdminUsers() {
+            const list = document.getElementById('user-list-render');
+            list.innerHTML = db.users.map(u => `
+                <div class="flex justify-between items-center border-b border-gray-700 py-2 text-xs">
+                    <div>
+                        <p class="font-bold text-white">${u.email} <span class="text-[9px] text-gray-500">(${u.role})</span></p>
+                        <p class="text-yellow-500">${u.balance.toLocaleString()} đ</p>
+                    </div>
+                    <button onclick="admBanUser('${u.email}')" class="bg-red-900 text-red-300 px-2 py-1 rounded border border-red-700">
+                        ${u.status === 'active' ? 'BAN' : 'UNBAN'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function admBanUser(email) {
+            const u = db.users.find(x => x.email === email);
+            if(u.role === 'admin') return alert('Không thể Ban Admin!');
+            u.status = u.status === 'active' ? 'banned' : 'active';
+            saveDB();
+            renderAdminUsers();
+        }
+
+        function admCreateTask() {
+            const title = document.getElementById('at-title').value;
+            const code = document.getElementById('at-code').value;
+            const reward = parseInt(document.getElementById('at-reward').value);
+            const limit = parseInt(document.getElementById('at-limit').value);
+            const link = document.getElementById('at-link').value;
+
+            if(!title || !code) return;
+            db.tasks.push({ id: Date.now(), title, link, code, reward, limit, count: 0 });
+            saveDB();
+            alert('Đã thêm nhiệm vụ!');
+            switchAdmTab('tasks'); // Refresh UI logic if needed
+        }
+
+        function admCreateGiftcode() {
+            const code = document.getElementById('agc-code').value.toUpperCase();
+            const reward = parseInt(document.getElementById('agc-reward').value);
+            const limit = parseInt(document.getElementById('agc-limit').value);
+            
+            if(!code || !reward) return;
+            db.giftcodes.push({ code, reward, limit, count: 0, usedBy: [] });
+            saveDB();
+            alert('Đã tạo code: ' + code);
+        }
+
+        function admUpdateNotif() {
+            db.notif = document.getElementById('an-text').value;
+            saveDB();
+            document.getElementById('marquee-notif').innerText = db.notif;
+            alert('Đã cập nhật thông báo!');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('trans-history');
+            const myTrans = db.approvals.filter(a => a.user === currentUser.email && (a.type === 'deposit' || a.type === 'withdraw'));
+            list.innerHTML = myTrans.reverse().map(a => `
+                <div class="flex justify-between border-b border-gray-800 pb-1 text-[11px]">
+                    <span class="text-gray-400">${a.type.toUpperCase()}</span>
+                    <span class="${a.status === 'pending' ? 'text-yellow-500' : (a.status==='approved'?'text-green-500':'text-red-500')} font-bold">
+                        ${a.amount.toLocaleString()} (${a.status})
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function logout() {
+            currentUser = null;
+            location.reload();
+        }
+
+        // --- EFFECTS ---
+        function createFlowers() {
+            const container = document.getElementById('flower-container');
+            const icons = ['🌸', '🌼', '✨', '💸'];
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.classList.add('falling-flower');
+                el.innerText = icons[Math.floor(Math.random() * icons.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = Math.random() * 15 + 10 + 'px';
+                el.style.animationDuration = Math.random() * 3 + 5 + 's';
+                el.style.opacity = Math.random();
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 8000);
+            }, 600);
+        }
+
+    </script>
+</body>
+                                                                                                                                              </html>
